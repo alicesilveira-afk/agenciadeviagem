@@ -3,6 +3,7 @@ const navigation = [
   ["Serviços", "servicos.html", "servicos"],
   ["Destinos", "destinos.html", "destinos"],
   ["Pacotes", "pacotes.html", "pacotes"],
+  ["Experiências", "experiencias-clientes.html", "experiencias"],
   ["Sobre", "sobre.html", "sobre"],
   ["Contato", "contato.html", "contato"]
 ];
@@ -157,6 +158,46 @@ if (contactForm) {
   });
 }
 
+const experienceForm = document.querySelector("#experience-form");
+if (experienceForm) {
+  const status = document.querySelector("#experience-status");
+
+  experienceForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!experienceForm.reportValidity()) {
+      status.textContent = "Revise os campos obrigatórios antes de continuar.";
+      status.classList.remove("is-success");
+      return;
+    }
+
+    const data = new FormData(experienceForm);
+    const selectedRating = data.get("rating");
+    const message = [
+      "Olá, CVC PB – Sousa!",
+      "",
+      "Gostaria de compartilhar uma experiência para possível publicação.",
+      "",
+      `Nome ou identificação: ${data.get("name").trim()}`,
+      `Destino ou serviço: ${data.get("destination").trim()}`,
+      `Tipo da experiência: ${data.get("experience-type")}`,
+      `Avaliação: ${selectedRating} de 5 estrelas`,
+      data.get("period").trim() ? `Período da viagem: ${data.get("period").trim()}` : "",
+      "",
+      "Relato:",
+      data.get("message").trim(),
+      "",
+      "Autorizei a análise e possível publicação do relato.",
+      data.get("contact").trim() ? `Contato privado para eventual análise: ${data.get("contact").trim()}` : "Não informou contato privado.",
+      "",
+      "Entendi que o envio não significa publicação automática e que o conteúdo poderá ser revisado."
+    ].filter(Boolean).join("\n");
+
+    status.textContent = "O WhatsApp será aberto com sua mensagem pronta. Revise o conteúdo e envie somente se desejar.";
+    status.classList.add("is-success");
+    window.location.assign(`https://wa.me/5583991724057?text=${encodeURIComponent(message)}`);
+  });
+}
+
 if (page === "inicio") {
   const updateHomeHeader = () => {
     if (header) header.classList.toggle("scrolled", window.scrollY > 30);
@@ -165,202 +206,52 @@ if (page === "inicio") {
   updateHomeHeader();
 
   const flightHero = document.querySelector(".home-hero");
-  const flightPath = document.querySelector("#home-flight-route");
-  const arrivalMarker = document.querySelector(".home-flight-arrival");
-  const planeMarker = document.querySelector(".home-plane-marker");
-  const plane = document.querySelector(".home-plane");
+  const heroVideo = flightHero?.querySelector(".home-hero__video");
+  const homeWhatsApp = document.querySelector(".home-whatsapp");
 
-  if (flightHero && flightPath && arrivalMarker && planeMarker && plane) {
-    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const speed = 48;
-    const sampleCount = 240;
-    const endpointPause = 1.35;
-    const fadeDuration = .24;
-    let routeLength = 0;
-    let screenRouteLength = 0;
-    let routeSamples = [];
-    let routeMatrix = null;
-    let heroBounds = null;
-    let markerOriginX = 0;
-    let markerOriginY = 0;
-    let legDuration = 0;
-    let elapsed = 0;
-    let pauseElapsed = 0;
-    let isPausedAtEnd = false;
-    let isFadingIn = false;
-    let previousFrameTime = null;
-    let animationFrame = 0;
-    let isInViewport = true;
+  if (flightHero && homeWhatsApp && "IntersectionObserver" in window) {
+    const homeWhatsAppObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        homeWhatsApp.classList.toggle("is-hero-visible", entry.isIntersecting);
+      });
+    });
+    homeWhatsAppObserver.observe(flightHero);
+  }
 
-    function getScreenPoint(pathDistance) {
-      const pathPoint = flightPath.getPointAtLength(pathDistance);
-      const svgPoint = flightPath.ownerSVGElement.createSVGPoint();
-      svgPoint.x = pathPoint.x;
-      svgPoint.y = pathPoint.y;
-      const screenPoint = svgPoint.matrixTransform(routeMatrix);
-      return {
-        x: screenPoint.x - heroBounds.left,
-        y: screenPoint.y - heroBounds.top
-      };
-    }
-
-    function getPathDistance(screenDistance) {
-      let low = 0;
-      let high = routeSamples.length - 1;
-      const target = Math.max(0, Math.min(screenRouteLength, screenDistance));
-
-      while (high - low > 1) {
-        const middle = Math.floor((low + high) / 2);
-        if (routeSamples[middle].screenDistance < target) low = middle;
-        else high = middle;
-      }
-
-      const start = routeSamples[low];
-      const end = routeSamples[high];
-      const segmentLength = end.screenDistance - start.screenDistance;
-      const progress = segmentLength
-        ? (target - start.screenDistance) / segmentLength
-        : 0;
-      return start.pathDistance + (end.pathDistance - start.pathDistance) * progress;
-    }
-
-    function getHeading(pathDistance) {
-      const delta = Math.min(4, routeLength / 100);
-      const before = getScreenPoint(Math.max(0, pathDistance - delta));
-      const after = getScreenPoint(Math.min(routeLength, pathDistance + delta));
-      return Math.atan2(after.y - before.y, after.x - before.x) * (180 / Math.PI);
-    }
-
-    function getPlaneOpacity() {
-      if (isPausedAtEnd) return Math.max(0, 1 - pauseElapsed / fadeDuration);
-      return isFadingIn ? Math.min(elapsed / fadeDuration, 1) : 1;
-    }
-
-    function renderPlane(screenDistance, angle, opacity) {
-      const pathDistance = getPathDistance(screenDistance);
-      const point = getScreenPoint(pathDistance);
-      planeMarker.style.transform = `translate3d(${point.x - markerOriginX}px, ${point.y - markerOriginY}px, 0)`;
-      plane.style.transform = `translate(-50%, -50%) rotate(${angle}deg)`;
-      plane.style.opacity = opacity;
-    }
-
-    function rebuildFlightRoute() {
-      const previousProgress = legDuration ? Math.min(elapsed / legDuration, 1) : 0;
-      routeLength = flightPath.getTotalLength();
-      heroBounds = flightHero.getBoundingClientRect();
-      routeMatrix = flightPath.getScreenCTM();
-
-      if (!routeLength || !heroBounds.width || !heroBounds.height || !routeMatrix) return;
-
-      markerOriginX = planeMarker.offsetLeft;
-      markerOriginY = planeMarker.offsetTop;
-      routeSamples = [];
-      screenRouteLength = 0;
-      let previousPoint = null;
-
-      for (let index = 0; index <= sampleCount; index += 1) {
-        const pathDistance = (routeLength * index) / sampleCount;
-        const point = getScreenPoint(pathDistance);
-
-        if (previousPoint) {
-          screenRouteLength += Math.hypot(point.x - previousPoint.x, point.y - previousPoint.y);
-        }
-
-        routeSamples.push({ pathDistance, screenDistance: screenRouteLength });
-        previousPoint = point;
-      }
-
-      if (!screenRouteLength) return;
-
-      legDuration = screenRouteLength / speed;
-      elapsed = isPausedAtEnd ? legDuration : previousProgress * legDuration;
-      const arrivalPoint = getScreenPoint(routeLength);
-      arrivalMarker.style.left = `${arrivalPoint.x}px`;
-      arrivalMarker.style.top = `${arrivalPoint.y}px`;
-    }
-
-    function renderFlightFrame(timestamp) {
-      animationFrame = 0;
-      if (motionPreference.matches || !isInViewport || document.visibilityState !== "visible") return;
-
-      const frameDelta = previousFrameTime === null
-        ? 0
-        : Math.min((timestamp - previousFrameTime) / 1000, .1);
-      previousFrameTime = timestamp;
-
-      if (isPausedAtEnd) {
-        pauseElapsed = Math.min(endpointPause, pauseElapsed + frameDelta);
-        if (pauseElapsed >= endpointPause) {
-          isPausedAtEnd = false;
-          pauseElapsed = 0;
-          elapsed = 0;
-          isFadingIn = true;
-        }
-      } else {
-        elapsed = Math.min(legDuration, elapsed + frameDelta);
-        if (elapsed >= legDuration) {
-          isPausedAtEnd = true;
-          pauseElapsed = 0;
-        }
-      }
-
-      if (isFadingIn && elapsed >= fadeDuration) isFadingIn = false;
-      const distance = isPausedAtEnd ? screenRouteLength : elapsed * speed;
-      renderPlane(distance, getHeading(getPathDistance(distance)), getPlaneOpacity());
-      if (isPausedAtEnd || elapsed < legDuration) {
-        animationFrame = window.requestAnimationFrame(renderFlightFrame);
-      }
-    }
-
-    function syncFlightAnimation() {
-      if (animationFrame) window.cancelAnimationFrame(animationFrame);
-      animationFrame = 0;
-      previousFrameTime = null;
-
-      if (motionPreference.matches) {
-        if (screenRouteLength) {
-          const distance = isPausedAtEnd ? screenRouteLength : Math.min(screenRouteLength, elapsed * speed);
-          renderPlane(distance, getHeading(getPathDistance(distance)), getPlaneOpacity());
-        }
+  if (heroVideo) {
+    const videoMotionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const syncHeroVideoPlayback = () => {
+      if (videoMotionPreference.matches) {
+        heroVideo.pause();
         return;
       }
 
-      if (isInViewport && document.visibilityState === "visible" && legDuration) {
-        animationFrame = window.requestAnimationFrame(renderFlightFrame);
-      }
-    }
-
-    rebuildFlightRoute();
-    syncFlightAnimation();
-
-    if ("ResizeObserver" in window) {
-      const flightResizeObserver = new ResizeObserver(() => {
-        rebuildFlightRoute();
-        syncFlightAnimation();
-      });
-      flightResizeObserver.observe(flightHero);
-    } else {
-      window.addEventListener("resize", () => {
-        rebuildFlightRoute();
-        syncFlightAnimation();
-      });
-    }
-
-    if ("IntersectionObserver" in window) {
-      const flightVisibilityObserver = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          isInViewport = entry.isIntersecting;
-          syncFlightAnimation();
+      const playRequest = heroVideo.play();
+      if (playRequest) {
+        playRequest.then(() => {
+          heroVideo.classList.add("is-ready");
+        }).catch((error) => {
+          heroVideo.classList.remove("is-ready");
+          if (error.name !== "NotAllowedError" && error.name !== "AbortError") {
+            console.error("Could not play the homepage hero video.", error);
+          }
         });
-      });
-      flightVisibilityObserver.observe(flightHero);
-    }
+      }
+    };
 
-    document.addEventListener("visibilitychange", syncFlightAnimation);
-    if (typeof motionPreference.addEventListener === "function") {
-      motionPreference.addEventListener("change", syncFlightAnimation);
+    heroVideo.addEventListener("canplay", () => {
+      heroVideo.classList.add("is-ready");
+    }, { once: true });
+    heroVideo.addEventListener("error", () => {
+      heroVideo.classList.remove("is-ready");
+      console.error("Could not load the homepage hero video.", heroVideo.error);
+    }, { once: true });
+    syncHeroVideoPlayback();
+
+    if (typeof videoMotionPreference.addEventListener === "function") {
+      videoMotionPreference.addEventListener("change", syncHeroVideoPlayback);
     } else {
-      motionPreference.addListener(syncFlightAnimation);
+      videoMotionPreference.addListener(syncHeroVideoPlayback);
     }
   }
 

@@ -1,6 +1,6 @@
 # CVC PB – Sousa
 
-Site institucional estático com oito páginas. Não requer dependências ou etapa de build.
+Site institucional estático com uma página de avaliações e experiências preparada para relatos reais. Não requer dependências ou etapa de build.
 
 ## Executar localmente
 

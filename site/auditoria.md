@@ -24,3 +24,16 @@
 - Horários informados nos materiais precisam de confirmação antes de publicação.
 - A disponibilidade local das categorias de serviços deve ser confirmada diretamente com a unidade.
 - O formulário abre o WhatsApp para revisão e envio pelo visitante; não encaminha nem armazena dados no site.
+
+## Auditoria A2 — verificação complementar
+
+**Resultado:** aprovado para o escopo estático, com as limitações comerciais já registradas nesta auditoria.
+
+- O projeto foi conferido nas nove páginas HTML existentes: oito páginas obrigatórias e a página `404.html`.
+- Todas as páginas carregadas possuem exatamente um H1 e um título válido.
+- Não foram encontrados links internos locais, fragmentos ou referências locais ausentes.
+- Os testes em navegador não encontraram rolagem horizontal em `390 × 844`, `768 × 900` ou `1280 × 900 px`.
+- O menu móvel abriu, fechou por Escape e removeu o bloqueio de rolagem do corpo da página.
+- O filtro de destinos mostrou quatro destinos nacionais, uma correspondência para “joão” e o estado vazio para uma busca inexistente.
+- Os formulários vazios permaneceram bloqueados pela validação nativa.
+- Os estados informam a natureza consultiva do site e não apresentam reservas, preços ou disponibilidade como confirmados.

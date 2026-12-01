@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#06275d">
+  <meta name="description" content="Conheça o espaço de experiências da CVC PB – Sousa e compartilhe seu relato de viagem ou atendimento.">
+  <title>Avaliações e experiências | CVC PB – Sousa</title>
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script src="assets/js/site.js" defer></script>
+</head>
+<body data-page="experiencias">
+  <a class="skip-link" href="#main">Pular para o conteúdo</a>
+  <header class="site-header" id="site-header"></header>
+  <main id="main">
+    <section class="experiences-hero container" aria-labelledby="experiences-title">
+      <div class="experiences-hero__copy">
+        <p class="eyebrow">AVALIAÇÕES E EXPERIÊNCIAS</p>
+        <h1 id="experiences-title">Cada viagem deixa uma história.</h1>
+        <p class="lead">Conheça experiências compartilhadas por viajantes e conte também como foi a sua.</p>
+        <a class="button button--primary" href="#compartilhe">Compartilhe sua experiência <span aria-hidden="true">→</span></a>
+      </div>
+      <figure class="experiences-hero__visual">
+        <img src="assets/img/experiencias-familia-praia.jpeg" alt="Família feliz aproveitando juntos uma praia cercada por palmeiras" fetchpriority="high">
+      </figure>
+    </section>
+
+    <section class="section container" aria-labelledby="shared-experiences-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">EXPERIÊNCIAS DE VIAJANTES</p>
+          <h2 id="shared-experiences-title">Histórias compartilhadas</h2>
+        </div>
+      </div>
+      <div class="experiences-empty" role="status">
+        <div class="experiences-empty__icon" aria-hidden="true">✦</div>
+        <div>
+          <h3>Este espaço está preparado para receber as primeiras histórias.</h3>
+          <p>Estamos aguardando relatos reais e autorizados de clientes. Nenhuma avaliação está publicada neste momento.</p>
+        </div>
+        <a class="button button--quiet" href="#compartilhe">Compartilhar relato</a>
+      </div>
+      <div class="experiences-grid" id="experiences-list" aria-live="polite"></div>
+    </section>
+
+    <section class="section section--soft">
+      <div class="container experiences-trust">
+        <div>
+          <p class="eyebrow">COM MODERAÇÃO E TRANSPARÊNCIA</p>
+          <h2>Relatos publicados com cuidado.</h2>
+        </div>
+        <div>
+          <p>Avaliações desta página representam experiências compartilhadas por clientes e devem passar por revisão antes da publicação.</p>
+          <p>Relatos sobre atendimento da agência e sobre a viagem no destino podem ser apresentados separadamente quando essa informação estiver disponível.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section container experience-share" id="compartilhe" aria-labelledby="experience-form-title">
+      <div class="experience-share__intro">
+        <p class="eyebrow">CONTE SUA EXPERIÊNCIA</p>
+        <h2 id="experience-form-title">Sua história pode ajudar outros viajantes.</h2>
+        <p>Preencha o formulário para preparar uma mensagem no WhatsApp da unidade. Você poderá revisar e enviar o relato diretamente pelo aplicativo.</p>
+        <div class="experience-share__notice">
+          <strong>Antes de compartilhar</strong>
+          <p>O envio não significa publicação automática. O conteúdo poderá ser revisado e só será publicado com a autorização indicada abaixo. Não há armazenamento automático destas informações neste site.</p>
+        </div>
+      </div>
+
+      <div class="experience-form-panel">
+        <form id="experience-form" novalidate>
+          <div class="form-field">
+            <label for="experience-name">Nome ou identificação para exibição <span aria-hidden="true">*</span></label>
+            <input id="experience-name" name="name" type="text" autocomplete="name" minlength="2" maxlength="80" required>
+          </div>
+          <div class="form-field">
+            <label for="experience-destination">Destino ou serviço relacionado <span aria-hidden="true">*</span></label>
+            <input id="experience-destination" name="destination" type="text" maxlength="100" required placeholder="Ex.: atendimento no balcão ou destino visitado">
+          </div>
+          <div class="form-field">
+            <label for="experience-type">O relato é sobre <span aria-hidden="true">*</span></label>
+            <select id="experience-type" name="experience-type" required>
+              <option value="">Selecione uma opção</option>
+              <option value="Atendimento da agência">Atendimento da agência</option>
+              <option value="Experiência no destino">Experiência no destino</option>
+              <option value="Atendimento e viagem">Atendimento e viagem</option>
+            </select>
+          </div>
+          <fieldset class="rating-field">
+            <legend>Avaliação <span aria-hidden="true">*</span></legend>
+            <div class="rating-options">
+              <label><input type="radio" name="rating" value="1" required><span>1 estrela</span></label>
+              <label><input type="radio" name="rating" value="2"><span>2 estrelas</span></label>
+              <label><input type="radio" name="rating" value="3"><span>3 estrelas</span></label>
+              <label><input type="radio" name="rating" value="4"><span>4 estrelas</span></label>
+              <label><input type="radio" name="rating" value="5"><span>5 estrelas</span></label>
+            </div>
+          </fieldset>
+          <div class="form-field">
+            <label for="experience-period">Período da viagem</label>
+            <input id="experience-period" name="period" type="text" maxlength="60" placeholder="Ex.: janeiro de 2026">
+          </div>
+          <div class="form-field">
+            <label for="experience-message">Relato da experiência <span aria-hidden="true">*</span></label>
+            <textarea id="experience-message" name="message" rows="6" minlength="20" maxlength="1200" required placeholder="Conte como foi sua experiência"></textarea>
+          </div>
+          <div class="form-field">
+            <label for="experience-contact">Contato privado</label>
+            <input id="experience-contact" name="contact" type="text" autocomplete="tel" maxlength="120" placeholder="Telefone ou outro contato, se desejar">
+            <small>Este contato não será exibido publicamente.</small>
+          </div>
+          <label class="consent-field">
+            <input type="checkbox" name="publish-consent" value="Autorizo" required>
+            <span>Autorizo a análise e a possível publicação deste relato. Entendo que a publicação não é automática.</span>
+          </label>
+          <button class="button button--primary button--full" type="submit">Preparar mensagem no WhatsApp <span aria-hidden="true">↗</span></button>
+          <p id="experience-status" class="form-status" role="status" aria-live="polite"></p>
+          <p class="form-note">Não são permitidos armazenamentos pessoais em arquivos públicos ou no navegador. Fotos não podem ser enviadas por este formulário enquanto não houver um upload seguro e autorizado.</p>
+        </form>
+      </div>
+    </section>
+
+    <section class="section container">
+      <div class="closing-cta">
+        <div>
+          <p class="eyebrow">VAMOS PLANEJAR SUA PRÓXIMA VIAGEM</p>
+          <h2>Converse com a CVC PB – Sousa.</h2>
+          <p>Consulte possibilidades de viagem pelos canais já disponíveis da unidade.</p>
+        </div>
+        <a class="button button--primary" href="https://wa.me/5583991724057?text=Ol%C3%A1%2C%20CVC%20PB%20%E2%80%93%20Sousa!%20Gostaria%20de%20consultar%20possibilidades%20para%20uma%20viagem." target="_blank" rel="noopener noreferrer">Falar pelo WhatsApp <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer" id="site-footer"></footer>
+  <noscript><nav class="noscript-nav" aria-label="Navegação principal"><a href="index.html">Início</a><a href="servicos.html">Serviços</a><a href="destinos.html">Destinos</a><a href="pacotes.html">Pacotes</a><a href="experiencias-clientes.html">Experiências</a><a href="sobre.html">Sobre</a><a href="contato.html">Contato</a></nav></noscript>
+</body>
+</html>
