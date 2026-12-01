@@ -83,7 +83,6 @@ body[data-page="inicio"] .header-cta:hover {
 }
 
 .home-hero__image,
-.home-hero__video,
 .home-hero__overlay {
   position: absolute;
   inset: 0;
@@ -95,25 +94,15 @@ body[data-page="inicio"] .header-cta:hover {
   z-index: 0;
   object-fit: cover;
   object-position: right center;
-}
-
-.home-hero__video {
-  z-index: 1;
-  object-fit: cover;
-  object-position: right center;
-  opacity: 0;
-  transition: opacity .85s cubic-bezier(.2, .7, .2, 1);
-}
-
-.home-hero__video.is-ready {
-  opacity: 1;
+  transform: translate3d(0, var(--hero-image-offset, 0px), 0) scale(var(--hero-image-scale, 1));
+  transform-origin: center;
+  will-change: transform;
 }
 
 .home-hero__overlay {
   z-index: 2;
   background:
     linear-gradient(180deg, rgb(2 29 83 / 40%) 0%, transparent 24%, transparent 70%, rgb(2 29 83 / 28%) 88%, var(--color-navy-deep) 100%);
-  animation: home-hero-content-in .9s ease-out both;
 }
 
 .home-hero__content {
@@ -128,7 +117,6 @@ body[data-page="inicio"] .header-cta:hover {
 .home-hero__copy {
   z-index: 3;
   max-width: 540px;
-  animation: home-hero-content-in .85s .12s cubic-bezier(.2, .7, .2, 1) both;
 }
 
 .home-eyebrow {
@@ -137,6 +125,8 @@ body[data-page="inicio"] .header-cta:hover {
   font-size: 11px;
   font-weight: 750;
   letter-spacing: .14em;
+  opacity: var(--hero-eyebrow-opacity, 1);
+  transform: translate3d(0, var(--hero-copy-offset, 0px), 0);
 }
 
 .home-hero h1 {
@@ -147,6 +137,7 @@ body[data-page="inicio"] .header-cta:hover {
   font-weight: 750;
   letter-spacing: -.045em;
   line-height: 1.02;
+  transform: translate3d(0, var(--hero-title-offset, 0px), 0);
 }
 
 .home-hero h1 span,
@@ -161,12 +152,16 @@ body[data-page="inicio"] .header-cta:hover {
   color: #f2f7ff;
   font-size: clamp(15px, 1.2vw, 17px);
   line-height: 1.5;
+  opacity: var(--hero-lead-opacity, 1);
+  transform: translate3d(0, var(--hero-lead-offset, 0px), 0);
 }
 
 .home-hero__actions {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+  opacity: var(--hero-actions-opacity, 1);
+  transform: translate3d(0, var(--hero-actions-offset, 0px), 0);
 }
 
 .home-button {
@@ -224,6 +219,7 @@ body[data-page="inicio"] .header-cta:hover {
   font-weight: 700;
   letter-spacing: .16em;
   text-decoration: none;
+  opacity: var(--hero-scroll-opacity, 1);
 }
 
 .home-scroll i {
@@ -232,7 +228,6 @@ body[data-page="inicio"] .header-cta:hover {
   height: 1px;
   background: var(--brand-yellow);
   transform-origin: left center;
-  animation: home-scroll-line 1.8s .7s ease-in-out infinite alternate;
 }
 
 .home-search.container {
@@ -248,24 +243,8 @@ body[data-page="inicio"] .header-cta:hover {
   color: #071a3d;
   background: #fff;
   box-shadow: 0 18px 45px rgb(0 28 74 / 38%);
-  animation: home-hero-content-in .85s .32s cubic-bezier(.2, .7, .2, 1) both;
-}
-
-@keyframes home-hero-content-in {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
-  }
-
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes home-scroll-line {
-  from { transform: scaleX(.55); }
-  to { transform: scaleX(1); }
+  opacity: var(--hero-search-opacity, 1);
+  transform: translate3d(0, var(--hero-search-offset, 0px), 0);
 }
 
 .home-search__field {
@@ -321,6 +300,8 @@ body[data-page="inicio"] .header-cta:hover {
 
 .home-destinations {
   padding-block: 48px 56px;
+  opacity: var(--destinations-opacity, 1);
+  transform: translate3d(0, var(--destinations-offset, 0px), 0);
 }
 
 .home-section-heading {
@@ -616,13 +597,6 @@ body[data-page="inicio"].home-reveal-enabled .home-reveal.is-visible {
     flex-basis: min(50svh, calc(100vw * 9 / 16));
   }
 
-  .home-hero__image,
-  .home-hero__video {
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
-  }
-
   .home-hero__content {
     min-height: 0;
     align-items: center;
@@ -776,22 +750,21 @@ body[data-page="inicio"].home-reveal-enabled .home-reveal.is-visible {
 
 @media (max-height: 760px) and (min-width: 561px) {
   .home-hero {
-    min-height: 760px;
+    min-height: 100svh;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-hero__copy,
+  .home-hero__image,
+  .home-eyebrow,
+  .home-hero h1,
+  .home-hero__lead,
+  .home-hero__actions,
+  .home-scroll,
   .home-search.container,
-  .home-hero__overlay,
-  .home-scroll i {
-    animation: none;
-  }
-
-  .home-hero__video,
-  .home-hero__video.is-ready {
-    opacity: 0;
-    transition: none;
+  .home-destinations {
+    transform: none;
+    opacity: 1;
   }
 
   body[data-page="inicio"].home-reveal-enabled .home-reveal {

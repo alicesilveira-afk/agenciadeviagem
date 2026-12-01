@@ -206,7 +206,8 @@ if (page === "inicio") {
   updateHomeHeader();
 
   const hero = document.querySelector(".home-hero");
-  const heroVideo = hero && hero.querySelector(".home-hero__video");
+  const destinations = document.querySelector(".home-destinations");
+  const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
   const homeWhatsApp = document.querySelector(".home-whatsapp");
 
   if (hero && homeWhatsApp && "IntersectionObserver" in window) {
@@ -218,42 +219,65 @@ if (page === "inicio") {
     homeWhatsAppObserver.observe(hero);
   }
 
-  if (heroVideo) {
-    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const syncHeroVideoPlayback = () => {
-      if (motionPreference.matches) {
-        heroVideo.pause();
-        return;
-      }
+  let scrollEffectsFrame = 0;
+  const clampProgress = (value) => Math.max(0, Math.min(1, value));
+  const updateScrollEffects = () => {
+    scrollEffectsFrame = 0;
+    if (!hero || !destinations) return;
 
-      const playRequest = heroVideo.play();
-      if (playRequest) {
-        playRequest.then(() => {
-          heroVideo.classList.add("is-ready");
-        }).catch((error) => {
-          heroVideo.classList.remove("is-ready");
-          if (error.name !== "NotAllowedError" && error.name !== "AbortError") {
-            console.error("Could not play the homepage hero video.", error);
-          }
-        });
-      }
-    };
-
-    heroVideo.addEventListener("canplay", () => {
-      if (!motionPreference.matches) heroVideo.classList.add("is-ready");
-    }, { once: true });
-    heroVideo.addEventListener("error", () => {
-      heroVideo.classList.remove("is-ready");
-      console.error("Could not load the homepage hero video.", heroVideo.error);
-    }, { once: true });
-    syncHeroVideoPlayback();
-
-    if (typeof motionPreference.addEventListener === "function") {
-      motionPreference.addEventListener("change", syncHeroVideoPlayback);
-    } else {
-      motionPreference.addListener(syncHeroVideoPlayback);
+    if (motionPreference.matches) {
+      hero.style.setProperty("--hero-image-offset", "0px");
+      hero.style.setProperty("--hero-image-scale", "1");
+      hero.style.setProperty("--hero-copy-offset", "0px");
+      hero.style.setProperty("--hero-title-offset", "0px");
+      hero.style.setProperty("--hero-lead-offset", "0px");
+      hero.style.setProperty("--hero-lead-opacity", "1");
+      hero.style.setProperty("--hero-actions-offset", "0px");
+      hero.style.setProperty("--hero-actions-opacity", "1");
+      hero.style.setProperty("--hero-eyebrow-opacity", "1");
+      hero.style.setProperty("--hero-scroll-opacity", "1");
+      hero.style.setProperty("--hero-search-offset", "0px");
+      hero.style.setProperty("--hero-search-opacity", "1");
+      destinations.style.setProperty("--destinations-offset", "0px");
+      destinations.style.setProperty("--destinations-opacity", "1");
+      return;
     }
+
+    const heroProgress = clampProgress(-hero.getBoundingClientRect().top / Math.max(hero.offsetHeight, 1));
+    const destinationsRect = destinations.getBoundingClientRect();
+    const destinationsProgress = clampProgress(
+      (window.innerHeight - destinationsRect.top) / (window.innerHeight * 0.7)
+    );
+
+    hero.style.setProperty("--hero-image-offset", `${heroProgress * 24}px`);
+    hero.style.setProperty("--hero-image-scale", `${1 + heroProgress * 0.07}`);
+    hero.style.setProperty("--hero-copy-offset", `${heroProgress * -24}px`);
+    hero.style.setProperty("--hero-title-offset", `${heroProgress * -54}px`);
+    hero.style.setProperty("--hero-lead-offset", `${heroProgress * -28}px`);
+    hero.style.setProperty("--hero-lead-opacity", `${clampProgress(1 - heroProgress * 1.25)}`);
+    hero.style.setProperty("--hero-actions-offset", `${heroProgress * -36}px`);
+    hero.style.setProperty("--hero-actions-opacity", `${clampProgress(1 - heroProgress * 1.25)}`);
+    hero.style.setProperty("--hero-eyebrow-opacity", `${clampProgress(1 - heroProgress * 1.4)}`);
+    hero.style.setProperty("--hero-scroll-opacity", `${clampProgress(1 - heroProgress * 2)}`);
+    hero.style.setProperty("--hero-search-offset", `${heroProgress * -30}px`);
+    hero.style.setProperty("--hero-search-opacity", `${clampProgress(1 - heroProgress * 1.3)}`);
+    destinations.style.setProperty("--destinations-offset", `${(1 - destinationsProgress) * 18}px`);
+    destinations.style.setProperty("--destinations-opacity", `${destinationsProgress}`);
+  };
+  const scheduleScrollEffects = () => {
+    if (!scrollEffectsFrame) {
+      scrollEffectsFrame = window.requestAnimationFrame(updateScrollEffects);
+    }
+  };
+
+  window.addEventListener("scroll", scheduleScrollEffects, { passive: true });
+  window.addEventListener("resize", scheduleScrollEffects);
+  if (typeof motionPreference.addEventListener === "function") {
+    motionPreference.addEventListener("change", scheduleScrollEffects);
+  } else {
+    motionPreference.addListener(scheduleScrollEffects);
   }
+  scheduleScrollEffects();
 
   const flightHero = document.querySelector(".home-hero");
   const flightPath = document.querySelector("#home-flight-route");
@@ -475,7 +499,7 @@ if (page === "inicio") {
     });
   }
 
-  const revealTargets = [...document.querySelectorAll(".home-destination-card, .home-planning, .home-about")];
+  const revealTargets = [...document.querySelectorAll(".home-planning, .home-about")];
   if ("IntersectionObserver" in window) {
     document.body.classList.add("home-reveal-enabled");
     const observer = new IntersectionObserver((entries) => {
