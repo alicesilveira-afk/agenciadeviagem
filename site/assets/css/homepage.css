@@ -64,9 +64,19 @@ body[data-page="inicio"] .header-cta:hover {
 .home-hero {
   position: relative;
   isolation: isolate;
+  height: 220svh;
+  min-height: 220svh;
+  overflow: clip;
+  background: var(--color-navy-deep);
+}
+
+.home-hero__stage {
+  position: sticky;
+  top: 0;
+  isolation: isolate;
   display: flex;
-  min-height: 100vh;
-  min-height: 100svh;
+  height: 100vh;
+  height: 100svh;
   flex-direction: column;
   justify-content: space-between;
   overflow: hidden;
@@ -107,6 +117,31 @@ body[data-page="inicio"] .header-cta:hover {
 
 .home-hero__video.is-ready {
   opacity: 1;
+}
+
+.home-hero__stage,
+.home-hero__visual,
+.home-hero__content,
+.home-search.container {
+  will-change: transform, opacity;
+}
+
+.home-hero__visual {
+  transform: scale(var(--hero-visual-scale, 1.035)) translate3d(0, var(--hero-visual-y, -1.2%), 0);
+  transform-origin: center;
+  transition: transform .08s linear;
+}
+
+.home-hero__copy {
+  transform: translate3d(0, var(--hero-copy-y, -10%), 0);
+  opacity: var(--hero-copy-opacity, 1);
+  transition: transform .08s linear, opacity .08s linear;
+}
+
+.home-search.container {
+  transform: translate3d(0, var(--hero-search-y, 16%), 0);
+  opacity: var(--hero-search-opacity, 1);
+  transition: transform .08s linear, opacity .08s linear;
 }
 
 .home-hero__overlay {
@@ -666,6 +701,19 @@ body[data-page="inicio"].home-reveal-enabled .home-reveal.is-visible {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .home-hero {
+    height: 200svh;
+    min-height: 200svh;
+  }
+
+  .home-hero__visual {
+    transform: none;
+  }
+
+  .home-hero__copy,
+  .home-search.container {
+    transition-duration: .12s;
+  }
 }
 
 @media (max-width: 560px) {
@@ -831,6 +879,14 @@ body[data-page="inicio"].home-reveal-enabled .home-reveal.is-visible {
   .home-hero__video.is-ready {
     opacity: 0;
     transition: none;
+  }
+
+  .home-hero__video {
+    display: none;
+  }
+
+  .home-hero__image {
+    opacity: 1;
   }
 
   body[data-page="inicio"].home-reveal-enabled .home-reveal {

@@ -16,56 +16,58 @@
   <header class="site-header" id="site-header"></header>
   <main id="main">
     <section class="home-hero" id="inicio">
-      <div class="home-hero__visual">
-        <img class="home-hero__image" src="assets/video/frame-inicial.jpg.jpeg" alt="" fetchpriority="high">
-        <video class="home-hero__video" autoplay muted loop playsinline preload="metadata" poster="assets/video/frame-inicial.jpg.jpeg" aria-hidden="true" tabindex="-1">
-          <source src="assets/video/hero-video.mp4.mp4" type="video/mp4">
-        </video>
-        <div class="home-hero__overlay" aria-hidden="true"></div>
-      </div>
-
-      <div class="home-hero__content container">
-        <div class="home-hero__copy">
-          <p class="home-eyebrow">SUA PRÓXIMA HISTÓRIA COMEÇA AQUI</p>
-          <h1>O mundo é seu.<span>Viva essa viagem.</span></h1>
-          <p class="home-hero__lead">Descubra novos destinos, viva experiências inesquecíveis e deixe a CVC PB – Sousa levar você mais longe.</p>
-          <div class="home-hero__actions">
-            <a class="home-button home-button--yellow" href="#destinos">Explorar destinos <span aria-hidden="true">→</span></a>
-            <a class="home-button home-button--outline" href="https://wa.me/5583991724057?text=Ol%C3%A1%2C%20CVC%20PB%20%E2%80%93%20Sousa!%20Gostaria%20de%20conversar%20sobre%20uma%20viagem." target="_blank" rel="noopener noreferrer">Fale com um consultor <span aria-hidden="true">↗</span></a>
-          </div>
+      <div class="home-hero__stage">
+        <div class="home-hero__visual">
+          <img class="home-hero__image" src="assets/video/frame-inicial.jpg.jpeg" alt="" fetchpriority="high">
+          <video class="home-hero__video" muted playsinline preload="metadata" poster="assets/video/frame-inicial.jpg.jpeg" aria-hidden="true" tabindex="-1">
+            <source src="assets/video/hero-video.mp4.mp4" type="video/mp4">
+          </video>
+          <div class="home-hero__overlay" aria-hidden="true"></div>
         </div>
-        <p class="home-travel-note" aria-hidden="true">Viajar<br>é viver mais <span>♡</span></p>
-        <a class="home-scroll" href="#destinos" aria-label="Role para descobrir destinos">
-          <span>ROLE PARA DESCOBRIR</span>
-          <i aria-hidden="true"></i>
-        </a>
-      </div>
 
-      <form class="home-search container" id="travel-search">
-        <label class="home-search__field home-search__field--destination">
-          <span class="home-search__icon" aria-hidden="true">⌕</span>
-          <span class="visually-hidden">Destino desejado</span>
-          <input id="destination" name="destination" type="text" placeholder="Qual destino você deseja conhecer?" autocomplete="off">
-        </label>
-        <label class="home-search__field">
-          <span class="home-search__icon" aria-hidden="true">▦</span>
-          <span class="visually-hidden">Data desejada</span>
-          <input id="travel-date" name="date" type="date" aria-label="Quando deseja viajar?">
-        </label>
-        <label class="home-search__field">
-          <span class="home-search__icon" aria-hidden="true">♧</span>
-          <span class="visually-hidden">Quantidade de viajantes</span>
-          <select id="travelers" name="travelers">
-            <option value="">Quantas pessoas?</option>
-            <option value="1 pessoa">1 pessoa</option>
-            <option value="2 pessoas">2 pessoas</option>
-            <option value="3 pessoas">3 pessoas</option>
-            <option value="4 pessoas">4 pessoas</option>
-            <option value="5 ou mais pessoas">5 ou mais pessoas</option>
-          </select>
-        </label>
-        <button class="home-button home-button--yellow home-search__submit" type="submit">Consultar</button>
-      </form>
+        <div class="home-hero__content container">
+          <div class="home-hero__copy">
+            <p class="home-eyebrow">SUA PRÓXIMA HISTÓRIA COMEÇA AQUI</p>
+            <h1>O mundo é seu.<span>Viva essa viagem.</span></h1>
+            <p class="home-hero__lead">Descubra novos destinos, viva experiências inesquecíveis e deixe a CVC PB – Sousa levar você mais longe.</p>
+            <div class="home-hero__actions">
+              <a class="home-button home-button--yellow" href="#destinos">Explorar destinos <span aria-hidden="true">→</span></a>
+              <a class="home-button home-button--outline" href="https://wa.me/5583991724057?text=Ol%C3%A1%2C%20CVC%20PB%20%E2%80%93%20Sousa!%20Gostaria%20de%20conversar%20sobre%20uma%20viagem." target="_blank" rel="noopener noreferrer">Fale com um consultor <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+          <p class="home-travel-note" aria-hidden="true">Viajar<br>é viver mais <span>♡</span></p>
+          <a class="home-scroll" href="#destinos" aria-label="Role para descobrir destinos">
+            <span>ROLE PARA DESCOBRIR</span>
+            <i aria-hidden="true"></i>
+          </a>
+        </div>
+
+        <form class="home-search container" id="travel-search">
+          <label class="home-search__field home-search__field--destination">
+            <span class="home-search__icon" aria-hidden="true">⌕</span>
+            <span class="visually-hidden">Destino desejado</span>
+            <input id="destination" name="destination" type="text" placeholder="Qual destino você deseja conhecer?" autocomplete="off">
+          </label>
+          <label class="home-search__field">
+            <span class="home-search__icon" aria-hidden="true">▦</span>
+            <span class="visually-hidden">Data desejada</span>
+            <input id="travel-date" name="date" type="date" aria-label="Quando deseja viajar?">
+          </label>
+          <label class="home-search__field">
+            <span class="home-search__icon" aria-hidden="true">♧</span>
+            <span class="visually-hidden">Quantidade de viajantes</span>
+            <select id="travelers" name="travelers">
+              <option value="">Quantas pessoas?</option>
+              <option value="1 pessoa">1 pessoa</option>
+              <option value="2 pessoas">2 pessoas</option>
+              <option value="3 pessoas">3 pessoas</option>
+              <option value="4 pessoas">4 pessoas</option>
+              <option value="5 ou mais pessoas">5 ou mais pessoas</option>
+            </select>
+          </label>
+          <button class="home-button home-button--yellow home-search__submit" type="submit">Consultar</button>
+        </form>
+      </div>
     </section>
 
     <section class="home-destinations container" id="destinos">

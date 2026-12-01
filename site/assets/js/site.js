@@ -220,39 +220,117 @@ if (page === "inicio") {
 
   if (heroVideo) {
     const videoMotionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const syncHeroVideoPlayback = () => {
-      if (videoMotionPreference.matches) {
-        heroVideo.pause();
-        return;
-      }
+    let videoDuration = 0;
+    let lastVideoTime = 0;
+    let heroFrame = 0;
+    let pendingVideoTime = 0;
+    let isVideoSeeking = false;
 
-      const playRequest = heroVideo.play();
-      if (playRequest) {
-        playRequest.then(() => {
-          heroVideo.classList.add("is-ready");
-        }).catch((error) => {
-          heroVideo.classList.remove("is-ready");
-          if (error.name !== "NotAllowedError" && error.name !== "AbortError") {
-            console.error("Could not play the homepage hero video.", error);
-          }
-        });
+    heroVideo.pause();
+
+    const setInitialVideoFrame = () => {
+      if (!Number.isFinite(heroVideo.duration) || heroVideo.duration <= 0) return;
+      videoDuration = heroVideo.duration;
+      heroVideo.pause();
+      if (heroVideo.readyState >= 1) {
+        try {
+          heroVideo.currentTime = 0;
+        } catch (error) {
+          console.error("Could not initialize the homepage hero video frame.", error);
+        }
+        lastVideoTime = 0;
+        heroVideo.classList.add("is-ready");
       }
     };
 
-    heroVideo.addEventListener("canplay", () => {
+    heroVideo.addEventListener("loadedmetadata", setInitialVideoFrame);
+    heroVideo.addEventListener("durationchange", setInitialVideoFrame);
+    heroVideo.addEventListener("loadeddata", () => {
+      setInitialVideoFrame();
       heroVideo.classList.add("is-ready");
     }, { once: true });
+    heroVideo.addEventListener("canplay", () => {
+      heroVideo.classList.add("is-ready");
+    });
     heroVideo.addEventListener("error", () => {
       heroVideo.classList.remove("is-ready");
       console.error("Could not load the homepage hero video.", heroVideo.error);
-    }, { once: true });
-    syncHeroVideoPlayback();
+    });
+    heroVideo.addEventListener("seeking", () => {
+      isVideoSeeking = true;
+    });
+    heroVideo.addEventListener("seeked", () => {
+      isVideoSeeking = false;
+      if (videoDuration > 0 && Math.abs(pendingVideoTime - heroVideo.currentTime) > 0.035) {
+        try {
+          heroVideo.currentTime = pendingVideoTime;
+        } catch (error) {
+          console.error("Could not finish synchronizing the homepage hero video.", error);
+        }
+      }
+    });
 
+    const renderHeroScroll = () => {
+      heroFrame = 0;
+      if (videoMotionPreference.matches) return;
+
+      const heroRect = flightHero.getBoundingClientRect();
+      const scrollRange = Math.max(heroRect.height - window.innerHeight, 1);
+      const progress = Math.max(0, Math.min(1, -heroRect.top / scrollRange));
+
+      flightHero.style.setProperty("--hero-visual-scale", (1.035 - progress * 0.035).toFixed(4));
+      flightHero.style.setProperty("--hero-visual-y", `${(-progress * 1.2).toFixed(2)}%`);
+      flightHero.style.setProperty("--hero-copy-y", `${(-progress * 10).toFixed(2)}%`);
+      flightHero.style.setProperty("--hero-copy-opacity", Math.max(0, 1 - progress * 1.08).toFixed(3));
+      flightHero.style.setProperty("--hero-search-y", `${(progress * 16).toFixed(2)}%`);
+      flightHero.style.setProperty("--hero-search-opacity", Math.max(0, 1 - progress * 1.25).toFixed(3));
+
+      if (videoDuration > 0) {
+        const targetTime = progress * videoDuration;
+        if (Math.abs(targetTime - lastVideoTime) > 0.035) {
+          lastVideoTime = targetTime;
+          pendingVideoTime = targetTime;
+          heroVideo.pause();
+          if (!isVideoSeeking) {
+            try {
+              heroVideo.currentTime = targetTime;
+            } catch (error) {
+              console.error("Could not synchronize the homepage hero video.", error);
+            }
+          }
+        }
+      }
+    };
+
+    const requestHeroUpdate = () => {
+      if (!heroFrame) heroFrame = window.requestAnimationFrame(renderHeroScroll);
+    };
+
+    const handleMotionPreferenceChange = () => {
+      if (videoMotionPreference.matches) {
+        heroVideo.pause();
+        heroVideo.currentTime = 0;
+        flightHero.style.setProperty("--hero-visual-scale", "1");
+        flightHero.style.setProperty("--hero-visual-y", "0%");
+        flightHero.style.setProperty("--hero-copy-y", "0%");
+        flightHero.style.setProperty("--hero-copy-opacity", "1");
+        flightHero.style.setProperty("--hero-search-y", "0%");
+        flightHero.style.setProperty("--hero-search-opacity", "1");
+      } else {
+        requestHeroUpdate();
+      }
+    };
+
+    window.addEventListener("scroll", requestHeroUpdate, { passive: true });
+    window.addEventListener("resize", requestHeroUpdate, { passive: true });
     if (typeof videoMotionPreference.addEventListener === "function") {
-      videoMotionPreference.addEventListener("change", syncHeroVideoPlayback);
+      videoMotionPreference.addEventListener("change", handleMotionPreferenceChange);
     } else {
-      videoMotionPreference.addListener(syncHeroVideoPlayback);
+      videoMotionPreference.addListener(handleMotionPreferenceChange);
     }
+
+    setInitialVideoFrame();
+    requestHeroUpdate();
   }
 
   const travelSearch = document.querySelector("#travel-search");
